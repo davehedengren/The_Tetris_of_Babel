@@ -1,0 +1,17 @@
+{
+  "name": "tetris-of-babel",
+  "version": "1.0.0",
+  "description": "Multiplayer voting Tetris with Tower of Babel theme",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "generate-art": "node scripts/generate-art.js"
+  },
+  "dependencies": {
+    "@google/genai": "^1.41.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.0"
+  }
+}

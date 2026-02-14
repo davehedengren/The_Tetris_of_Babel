@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Tetris of Babel — Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+  <!-- Lobby Screen -->
+  <div id="lobby" class="screen">
+    <div class="lobby-content">
+      <img src="/assets/logo.png" class="logo" alt="The Tetris of Babel">
+      <h1 class="title">The Tetris<br><span class="title-of">of</span><br>Babel</h1>
+      <button id="btn-create" class="btn-gold">Create Room</button>
+
+      <div id="room-info" class="hidden">
+        <div class="room-code-label">Room Code</div>
+        <div id="room-code" class="room-code"></div>
+        <div id="qr-container"><img id="qr-code" alt="QR Code"></div>
+        <div id="join-url" class="join-url"></div>
+        <div id="player-count" class="player-count">Players: 0</div>
+        <button id="btn-start" class="btn-gold">Start Game</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Screen -->
+  <div id="game-screen" class="screen hidden">
+    <div class="game-layout">
+      <!-- Left sidebar: Next piece + info -->
+      <div class="sidebar-left">
+        <div class="info-panel">
+          <div class="info-label">Score</div>
+          <div id="score" class="info-value">0</div>
+        </div>
+        <div class="info-panel">
+          <div class="info-label">Level</div>
+          <div id="level" class="info-value">1</div>
+        </div>
+        <div class="info-panel">
+          <div class="info-label">Lines</div>
+          <div id="lines" class="info-value">0</div>
+        </div>
+        <div class="info-panel">
+          <div class="info-label">Next</div>
+          <canvas id="next-canvas" width="120" height="120"></canvas>
+        </div>
+        <div class="info-panel">
+          <div class="info-label">Players</div>
+          <div id="game-player-count" class="info-value">0</div>
+        </div>
+        <div class="room-badge" id="game-room-code"></div>
+      </div>
+
+      <!-- Center: Tetris board -->
+      <div class="board-container">
+        <canvas id="board-canvas" width="300" height="600"></canvas>
+      </div>
+
+      <!-- Right sidebar: Votes -->
+      <div class="sidebar-right">
+        <div class="info-label">Votes</div>
+        <div id="vote-display" class="vote-display">
+          <div class="vote-row"><span class="vote-label">← Left</span><span class="vote-bar-wrap"><span class="vote-bar" id="bar-left"></span></span><span class="vote-count" id="count-left">0</span></div>
+          <div class="vote-row"><span class="vote-label">→ Right</span><span class="vote-bar-wrap"><span class="vote-bar" id="bar-right"></span></span><span class="vote-count" id="count-right">0</span></div>
+          <div class="vote-row"><span class="vote-label">↓ Down</span><span class="vote-bar-wrap"><span class="vote-bar" id="bar-down"></span></span><span class="vote-count" id="count-down">0</span></div>
+          <div class="vote-row"><span class="vote-label">⟳ CW</span><span class="vote-bar-wrap"><span class="vote-bar" id="bar-rotateCW"></span></span><span class="vote-count" id="count-rotateCW">0</span></div>
+          <div class="vote-row"><span class="vote-label">⟲ CCW</span><span class="vote-bar-wrap"><span class="vote-bar" id="bar-rotateCCW"></span></span><span class="vote-count" id="count-rotateCCW">0</span></div>
+        </div>
+        <div id="timer-container" class="timer-container">
+          <div id="timer-bar" class="timer-bar"></div>
+        </div>
+        <div class="admin-controls">
+          <button id="btn-babel" class="btn-babel">⚡ BABEL ⚡</button>
+          <button id="btn-restart" class="btn-gold btn-small">Restart</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Overlay -->
+  <div id="game-over" class="overlay hidden">
+    <div class="overlay-content">
+      <h2>THE TOWER<br>HAS FALLEN</h2>
+      <div class="final-score">Score: <span id="final-score">0</span></div>
+      <button id="btn-play-again" class="btn-gold">Play Again</button>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/socket-client.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

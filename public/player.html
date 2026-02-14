@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+  <title>The Tetris of Babel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/player.css">
+</head>
+<body>
+  <!-- Join Screen -->
+  <div id="join-screen" class="screen">
+    <img src="/assets/logo.png" class="logo" alt="The Tetris of Babel">
+    <h1 class="title">The Tetris<br><span class="title-of">of</span> Babel</h1>
+    <div class="join-form">
+      <input type="text" id="input-room" placeholder="Room Code" maxlength="4" autocomplete="off" autocapitalize="characters">
+      <input type="text" id="input-name" placeholder="Your Name" maxlength="16" autocomplete="off">
+      <button id="btn-join" class="btn-gold">Join</button>
+      <div id="join-error" class="error-msg hidden"></div>
+    </div>
+  </div>
+
+  <!-- Waiting Screen -->
+  <div id="waiting-screen" class="screen hidden">
+    <h2 class="subtitle">Joined!</h2>
+    <div id="waiting-room-code" class="room-badge"></div>
+    <p class="waiting-text">Waiting for the game to start...</p>
+  </div>
+
+  <!-- Game Screen -->
+  <div id="game-screen" class="screen hidden">
+    <div id="language-banner" class="language-banner hidden"></div>
+    <div id="timer-bar-player" class="timer-bar-player"></div>
+    <div class="controls-grid">
+      <div class="controls-row">
+        <button class="ctrl-btn" id="btn-0" data-action="">—</button>
+      </div>
+      <div class="controls-row">
+        <button class="ctrl-btn" id="btn-1" data-action="">—</button>
+        <button class="ctrl-btn" id="btn-2" data-action="">—</button>
+        <button class="ctrl-btn" id="btn-3" data-action="">—</button>
+      </div>
+      <div class="controls-row">
+        <button class="ctrl-btn" id="btn-4" data-action="">—</button>
+      </div>
+    </div>
+    <div id="vote-feedback" class="vote-feedback hidden">Vote cast!</div>
+  </div>
+
+  <!-- Game Over Screen -->
+  <div id="gameover-screen" class="screen hidden">
+    <h2 class="subtitle">The Tower Has Fallen</h2>
+    <div id="player-final-score" class="final-score"></div>
+    <p class="waiting-text">Waiting for host...</p>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/socket-client.js"></script>
+  <script src="/js/player.js"></script>
+</body>
+</html>

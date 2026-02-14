@@ -1,0 +1,502 @@
+[
+  {
+    "name": "Arabic",
+    "labels": {
+      "left": "يسار",
+      "right": "يمين",
+      "down": "أسفل",
+      "rotateCW": "دوران",
+      "rotateCCW": "دوران"
+    }
+  },
+  {
+    "name": "Chinese (Simplified)",
+    "labels": {
+      "left": "左",
+      "right": "右",
+      "down": "下",
+      "rotateCW": "旋转",
+      "rotateCCW": "旋转"
+    }
+  },
+  {
+    "name": "Chinese (Traditional)",
+    "labels": {
+      "left": "左",
+      "right": "右",
+      "down": "下",
+      "rotateCW": "旋轉",
+      "rotateCCW": "旋轉"
+    }
+  },
+  {
+    "name": "Japanese",
+    "labels": {
+      "left": "左",
+      "right": "右",
+      "down": "下",
+      "rotateCW": "回転",
+      "rotateCCW": "回転"
+    }
+  },
+  {
+    "name": "Korean",
+    "labels": {
+      "left": "왼쪽",
+      "right": "오른쪽",
+      "down": "아래",
+      "rotateCW": "회전",
+      "rotateCCW": "회전"
+    }
+  },
+  {
+    "name": "Hindi",
+    "labels": {
+      "left": "बाएँ",
+      "right": "दाएँ",
+      "down": "नीचे",
+      "rotateCW": "घुमाएँ",
+      "rotateCCW": "घुमाएँ"
+    }
+  },
+  {
+    "name": "Thai",
+    "labels": {
+      "left": "ซ้าย",
+      "right": "ขวา",
+      "down": "ลง",
+      "rotateCW": "หมุน",
+      "rotateCCW": "หมุน"
+    }
+  },
+  {
+    "name": "Georgian",
+    "labels": {
+      "left": "მარცხნივ",
+      "right": "მარჯვნივ",
+      "down": "ქვემოთ",
+      "rotateCW": "ბრუნვა",
+      "rotateCCW": "ბრუნვა"
+    }
+  },
+  {
+    "name": "Armenian",
+    "labels": {
+      "left": "ձախ",
+      "right": "աջ",
+      "down": "ներքև",
+      "rotateCW": "պտտել",
+      "rotateCCW": "պտտել"
+    }
+  },
+  {
+    "name": "Amharic",
+    "labels": {
+      "left": "ግራ",
+      "right": "ቀኝ",
+      "down": "ታች",
+      "rotateCW": "አዙር",
+      "rotateCCW": "አዙር"
+    }
+  },
+  {
+    "name": "Hebrew",
+    "labels": {
+      "left": "שמאלה",
+      "right": "ימינה",
+      "down": "למטה",
+      "rotateCW": "סיבוב",
+      "rotateCCW": "סיבוב"
+    }
+  },
+  {
+    "name": "Tamil",
+    "labels": {
+      "left": "இடது",
+      "right": "வலது",
+      "down": "கீழே",
+      "rotateCW": "சுழற்று",
+      "rotateCCW": "சுழற்று"
+    }
+  },
+  {
+    "name": "Telugu",
+    "labels": {
+      "left": "ఎడమ",
+      "right": "కుడి",
+      "down": "క్రింద",
+      "rotateCW": "తిప్పు",
+      "rotateCCW": "తిప్పు"
+    }
+  },
+  {
+    "name": "Bengali",
+    "labels": {
+      "left": "বাম",
+      "right": "ডান",
+      "down": "নিচে",
+      "rotateCW": "ঘোরাও",
+      "rotateCCW": "ঘোরাও"
+    }
+  },
+  {
+    "name": "Gujarati",
+    "labels": {
+      "left": "ડાબે",
+      "right": "જમણે",
+      "down": "નીચે",
+      "rotateCW": "ફેરવો",
+      "rotateCCW": "ફેરવો"
+    }
+  },
+  {
+    "name": "Kannada",
+    "labels": {
+      "left": "ಎಡ",
+      "right": "ಬಲ",
+      "down": "ಕೆಳಗೆ",
+      "rotateCW": "ತಿರುಗಿಸು",
+      "rotateCCW": "ತಿರುಗಿಸು"
+    }
+  },
+  {
+    "name": "Malayalam",
+    "labels": {
+      "left": "ഇടത്",
+      "right": "വലത്",
+      "down": "താഴേ",
+      "rotateCW": "തിരിക്കുക",
+      "rotateCCW": "തിരിക്കുക"
+    }
+  },
+  {
+    "name": "Burmese",
+    "labels": {
+      "left": "ဘယ်",
+      "right": "ညာ",
+      "down": "အောက်",
+      "rotateCW": "လှည့်",
+      "rotateCCW": "လှည့်"
+    }
+  },
+  {
+    "name": "Khmer",
+    "labels": {
+      "left": "ឆ្វេង",
+      "right": "ស្ដាំ",
+      "down": "ក្រោម",
+      "rotateCW": "បង្វិល",
+      "rotateCCW": "បង្វិល"
+    }
+  },
+  {
+    "name": "Lao",
+    "labels": {
+      "left": "ຊ້າຍ",
+      "right": "ຂວາ",
+      "down": "ລົງ",
+      "rotateCW": "ໝຸນ",
+      "rotateCCW": "ໝຸນ"
+    }
+  },
+  {
+    "name": "Tibetan",
+    "labels": {
+      "left": "གཡོན",
+      "right": "གཡས",
+      "down": "མར",
+      "rotateCW": "སྐོར",
+      "rotateCCW": "སྐོར"
+    }
+  },
+  {
+    "name": "Mongolian",
+    "labels": {
+      "left": "зүүн",
+      "right": "баруун",
+      "down": "доош",
+      "rotateCW": "эргүүлэх",
+      "rotateCCW": "эргүүлэх"
+    }
+  },
+  {
+    "name": "Sinhala",
+    "labels": {
+      "left": "වම",
+      "right": "දකුණ",
+      "down": "පහළට",
+      "rotateCW": "කරකවන්න",
+      "rotateCCW": "කරකවන්න"
+    }
+  },
+  {
+    "name": "Nepali",
+    "labels": {
+      "left": "बायाँ",
+      "right": "दायाँ",
+      "down": "तल",
+      "rotateCW": "घुमाउ",
+      "rotateCCW": "घुमाउ"
+    }
+  },
+  {
+    "name": "Urdu",
+    "labels": {
+      "left": "بائیں",
+      "right": "دائیں",
+      "down": "نیچے",
+      "rotateCW": "گھمائیں",
+      "rotateCCW": "گھمائیں"
+    }
+  },
+  {
+    "name": "Russian",
+    "labels": {
+      "left": "влево",
+      "right": "вправо",
+      "down": "вниз",
+      "rotateCW": "вращать",
+      "rotateCCW": "вращать"
+    }
+  },
+  {
+    "name": "Ukrainian",
+    "labels": {
+      "left": "ліворуч",
+      "right": "праворуч",
+      "down": "вниз",
+      "rotateCW": "обертати",
+      "rotateCCW": "обертати"
+    }
+  },
+  {
+    "name": "Greek",
+    "labels": {
+      "left": "αριστερά",
+      "right": "δεξιά",
+      "down": "κάτω",
+      "rotateCW": "περιστροφή",
+      "rotateCCW": "περιστροφή"
+    }
+  },
+  {
+    "name": "Serbian",
+    "labels": {
+      "left": "лево",
+      "right": "десно",
+      "down": "доле",
+      "rotateCW": "ротирај",
+      "rotateCCW": "ротирај"
+    }
+  },
+  {
+    "name": "Bulgarian",
+    "labels": {
+      "left": "ляво",
+      "right": "дясно",
+      "down": "долу",
+      "rotateCW": "завъртане",
+      "rotateCCW": "завъртане"
+    }
+  },
+  {
+    "name": "Turkish",
+    "labels": {
+      "left": "sol",
+      "right": "sag",
+      "down": "asagi",
+      "rotateCW": "dondur",
+      "rotateCCW": "dondur"
+    }
+  },
+  {
+    "name": "Vietnamese",
+    "labels": {
+      "left": "trái",
+      "right": "phải",
+      "down": "xuống",
+      "rotateCW": "xoay",
+      "rotateCCW": "xoay"
+    }
+  },
+  {
+    "name": "Indonesian",
+    "labels": {
+      "left": "kiri",
+      "right": "kanan",
+      "down": "bawah",
+      "rotateCW": "putar",
+      "rotateCCW": "putar"
+    }
+  },
+  {
+    "name": "Swahili",
+    "labels": {
+      "left": "kushoto",
+      "right": "kulia",
+      "down": "chini",
+      "rotateCW": "zungusha",
+      "rotateCCW": "zungusha"
+    }
+  },
+  {
+    "name": "Yoruba",
+    "labels": {
+      "left": "osi",
+      "right": "otun",
+      "down": "isale",
+      "rotateCW": "yipo",
+      "rotateCCW": "yipo"
+    }
+  },
+  {
+    "name": "Igbo",
+    "labels": {
+      "left": "akaekpe",
+      "right": "akanri",
+      "down": "ala",
+      "rotateCW": "tugharia",
+      "rotateCCW": "tugharia"
+    }
+  },
+  {
+    "name": "Zulu",
+    "labels": {
+      "left": "kwesokunxele",
+      "right": "kwesokudla",
+      "down": "phansi",
+      "rotateCW": "phendula",
+      "rotateCCW": "phendula"
+    }
+  },
+  {
+    "name": "Finnish",
+    "labels": {
+      "left": "vasen",
+      "right": "oikea",
+      "down": "alas",
+      "rotateCW": "kierrä",
+      "rotateCCW": "kierrä"
+    }
+  },
+  {
+    "name": "Hungarian",
+    "labels": {
+      "left": "balra",
+      "right": "jobbra",
+      "down": "le",
+      "rotateCW": "forgat",
+      "rotateCCW": "forgat"
+    }
+  },
+  {
+    "name": "Polish",
+    "labels": {
+      "left": "lewo",
+      "right": "prawo",
+      "down": "dol",
+      "rotateCW": "obroc",
+      "rotateCCW": "obroc"
+    }
+  },
+  {
+    "name": "Czech",
+    "labels": {
+      "left": "vlevo",
+      "right": "vpravo",
+      "down": "dolu",
+      "rotateCW": "otocit",
+      "rotateCCW": "otocit"
+    }
+  },
+  {
+    "name": "Romanian",
+    "labels": {
+      "left": "stanga",
+      "right": "dreapta",
+      "down": "jos",
+      "rotateCW": "roteste",
+      "rotateCCW": "roteste"
+    }
+  },
+  {
+    "name": "Icelandic",
+    "labels": {
+      "left": "vinstri",
+      "right": "haegri",
+      "down": "nidur",
+      "rotateCW": "snua",
+      "rotateCCW": "snua"
+    }
+  },
+  {
+    "name": "Welsh",
+    "labels": {
+      "left": "chwith",
+      "right": "dde",
+      "down": "i lawr",
+      "rotateCW": "troi",
+      "rotateCCW": "troi"
+    }
+  },
+  {
+    "name": "Irish",
+    "labels": {
+      "left": "cle",
+      "right": "deas",
+      "down": "sios",
+      "rotateCW": "rothlaigh",
+      "rotateCCW": "rothlaigh"
+    }
+  },
+  {
+    "name": "Basque",
+    "labels": {
+      "left": "ezker",
+      "right": "eskuin",
+      "down": "behera",
+      "rotateCW": "biratu",
+      "rotateCCW": "biratu"
+    }
+  },
+  {
+    "name": "Catalan",
+    "labels": {
+      "left": "esquerra",
+      "right": "dreta",
+      "down": "avall",
+      "rotateCW": "girar",
+      "rotateCCW": "girar"
+    }
+  },
+  {
+    "name": "Persian",
+    "labels": {
+      "left": "چپ",
+      "right": "راست",
+      "down": "پایین",
+      "rotateCW": "چرخش",
+      "rotateCCW": "چرخش"
+    }
+  },
+  {
+    "name": "Pashto",
+    "labels": {
+      "left": "کیڼ",
+      "right": "ښی",
+      "down": "ښکته",
+      "rotateCW": "وګرځوئ",
+      "rotateCCW": "وګرځوئ"
+    }
+  },
+  {
+    "name": "Kurdish",
+    "labels": {
+      "left": "چەپ",
+      "right": "ڕاست",
+      "down": "خوارەوە",
+      "rotateCW": "سوڕانەوە",
+      "rotateCCW": "سوڕانەوە"
+    }
+  }
+]
