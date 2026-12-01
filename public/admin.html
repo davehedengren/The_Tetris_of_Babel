@@ -52,7 +52,6 @@
           <div class="info-label">Players</div>
           <div id="game-player-count" class="info-value">0</div>
         </div>
-        <div class="room-badge" id="game-room-code"></div>
       </div>
 
       <!-- Center: Tetris board -->
@@ -60,8 +59,12 @@
         <canvas id="board-canvas" width="300" height="600"></canvas>
       </div>
 
-      <!-- Right sidebar: Votes -->
+      <!-- Right sidebar: Joining and voting -->
       <div class="sidebar-right">
+        <figure class="game-join">
+          <img id="game-qr-code" width="200" height="200" alt="QR code to join this game">
+          <figcaption>Scan to join <strong id="game-room-code"></strong></figcaption>
+        </figure>
         <div class="info-label">Votes</div>
         <div id="vote-display" class="vote-display">
           <div class="vote-row"><span class="vote-label">← Left</span><span class="vote-bar-wrap"><span class="vote-bar" id="bar-left"></span></span><span class="vote-count" id="count-left">0</span></div>

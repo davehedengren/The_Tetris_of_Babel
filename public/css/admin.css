@@ -181,15 +181,43 @@ body {
   color: #C4A35A;
 }
 
-.room-badge {
-  background: rgba(196, 163, 90, 0.15);
-  border: 1px solid #C4A35A;
-  padding: 6px 12px;
+.game-join {
   text-align: center;
-  font-size: 1.1rem;
-  font-weight: 700;
+}
+
+#game-qr-code {
+  display: block;
+  width: min(100%, 200px, 28vh);
+  height: auto;
+  margin: 0 auto 6px;
+  image-rendering: pixelated;
+}
+
+.game-join figcaption {
+  font-size: 1rem;
+}
+
+#game-room-code {
   color: #C4A35A;
-  letter-spacing: 4px;
+  letter-spacing: 2px;
+}
+
+@media (max-width: 700px) {
+  #game-screen { overflow: auto; align-items: flex-start; }
+  .game-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-content: start;
+    align-items: start;
+    height: auto;
+    padding: 8px;
+    gap: 12px;
+  }
+  .board-container { grid-column: 1; grid-row: 1; }
+  #board-canvas { display: block; width: 100%; max-width: 306px; height: auto; margin: auto; }
+  .sidebar-right { grid-column: 2; grid-row: 1; width: 100%; }
+  .sidebar-left { grid-column: 1 / -1; width: 100%; flex-flow: row wrap; justify-content: center; }
+  .sidebar-right .btn-babel { padding-inline: 4px; }
 }
 
 /* Vote Display */
