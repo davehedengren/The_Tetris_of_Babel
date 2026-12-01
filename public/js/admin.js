@@ -12,6 +12,7 @@ const btnPlayAgain = document.getElementById('btn-play-again');
 const roomInfo = document.getElementById('room-info');
 const roomCodeEl = document.getElementById('room-code');
 const qrCodeImg = document.getElementById('qr-code');
+const gameQrCodeImg = document.getElementById('game-qr-code');
 const joinUrlEl = document.getElementById('join-url');
 const playerCountEl = document.getElementById('player-count');
 const gamePlayerCount = document.getElementById('game-player-count');
@@ -124,13 +125,18 @@ async function showRoom(roomCode, playerCount) {
   btnCreate.classList.add('hidden');
   showPlayerCount({ playerCount });
 
+  if (qrCodeImg.dataset.roomCode === roomCode && qrCodeImg.hasAttribute('src')) return;
   joinUrlEl.textContent = `${window.location.origin}/?room=${roomCode}`;
   qrCodeImg.removeAttribute('src');
+  gameQrCodeImg.removeAttribute('src');
   try {
     const res = await fetch(`/api/qr/${roomCode}`);
+    if (!res.ok) throw new Error(`QR request failed (${res.status})`);
     const data = await res.json();
     if (hostSession?.roomCode !== roomCode) return;
     qrCodeImg.src = data.qr;
+    qrCodeImg.dataset.roomCode = roomCode;
+    gameQrCodeImg.src = data.qr;
     joinUrlEl.textContent = data.url;
   } catch (e) {
     console.error('QR fetch failed:', e);

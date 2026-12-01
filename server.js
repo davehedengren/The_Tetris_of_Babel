@@ -35,9 +35,8 @@ app.get('/api/qr/:roomCode', async (req, res) => {
     joinUrl.searchParams.set('room', req.params.roomCode);
     const url = joinUrl.href;
     const qrDataUrl = await QRCode.toDataURL(url, {
-      width: 300,
-      margin: 2,
-      color: { dark: '#C4A35A', light: '#14110d' }
+      width: 400,
+      margin: 4
     });
     res.json({ qr: qrDataUrl, url });
   } catch (err) {
