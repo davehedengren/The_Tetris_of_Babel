@@ -21,6 +21,7 @@ const levelEl = document.getElementById('level');
 const linesEl = document.getElementById('lines');
 const finalScoreEl = document.getElementById('final-score');
 const timerBar = document.getElementById('timer-bar');
+const hostStatus = document.getElementById('host-status');
 
 // Canvas setup
 const boardCanvas = document.getElementById('board-canvas');
@@ -32,8 +33,13 @@ const COLS = 10;
 const ROWS = 20;
 const CELL_SIZE = boardCanvas.width / COLS;
 
-let currentRoomCode = '';
-let playerCount = 0;
+const HOST_SESSION_KEY = 'tetris-of-babel.host';
+let hostSession = null;
+try {
+  hostSession = JSON.parse(sessionStorage.getItem(HOST_SESSION_KEY));
+} catch {
+  // Storage may be unavailable in a private browser tab.
+}
 let timerAnimation = null;
 
 // Colors
@@ -42,52 +48,119 @@ const GRID_LINE_COLOR = '#2e2820';
 const GHOST_ALPHA = 0.25;
 
 // --- Lobby ---
+function saveHostSession(session) {
+  hostSession = session;
+  try {
+    if (session) sessionStorage.setItem(HOST_SESSION_KEY, JSON.stringify(session));
+    else sessionStorage.removeItem(HOST_SESSION_KEY);
+  } catch {
+    // The open tab can still reconnect using its in-memory session.
+  }
+}
+
+function setRoomControlsEnabled(enabled) {
+  for (const button of [btnStart, btnBabel, btnRestart, btnPlayAgain]) {
+    button.disabled = !enabled;
+  }
+}
+
+socket.on('connect', () => {
+  if (hostSession?.roomCode && hostSession.hostToken) {
+    hostStatus.textContent = 'Rejoining your room…';
+    socket.emit('resume_room', hostSession);
+  } else {
+    hostStatus.textContent = '';
+    btnCreate.disabled = false;
+  }
+});
+
+socket.on('disconnect', () => {
+  hostStatus.textContent = 'Reconnecting…';
+  btnCreate.disabled = true;
+  setRoomControlsEnabled(false);
+});
+
+socket.on('connect_error', () => {
+  hostStatus.textContent = 'Connecting to the game server…';
+});
+
 btnCreate.addEventListener('click', () => {
+  btnCreate.disabled = true;
   socket.emit('create_room');
 });
 
-socket.on('room_created', async ({ roomCode }) => {
-  currentRoomCode = roomCode;
+socket.on('room_created', ({ roomCode, hostToken }) => {
+  saveHostSession({ roomCode, hostToken });
+  showRoom(roomCode, 0);
+});
+
+socket.on('room_resumed', ({ roomCode, playerCount, babelActive, state, votes, remainingMs, voteCycleMs }) => {
+  showRoom(roomCode, playerCount);
+  if (state) {
+    showGame(state);
+    setBabelActive(babelActive);
+    updateVoteBars(votes);
+    if (state.gameOver) showGameOver(state);
+    else if (remainingMs > 0) startTimer(remainingMs, voteCycleMs);
+  }
+});
+
+socket.on('resume_error', ({ message }) => {
+  saveHostSession(null);
+  hostStatus.textContent = message;
+  gameOverOverlay.classList.add('hidden');
+  gameScreen.classList.add('hidden');
+  lobby.classList.remove('hidden');
+  roomInfo.classList.add('hidden');
+  btnCreate.classList.remove('hidden');
+  btnCreate.disabled = false;
+});
+
+async function showRoom(roomCode, playerCount) {
+  hostStatus.textContent = '';
+  setRoomControlsEnabled(true);
   roomCodeEl.textContent = roomCode;
   roomInfo.classList.remove('hidden');
   btnCreate.classList.add('hidden');
+  showPlayerCount({ playerCount });
 
-  // Fetch QR code
+  joinUrlEl.textContent = `${window.location.origin}/?room=${roomCode}`;
+  qrCodeImg.removeAttribute('src');
   try {
     const res = await fetch(`/api/qr/${roomCode}`);
     const data = await res.json();
+    if (hostSession?.roomCode !== roomCode) return;
     qrCodeImg.src = data.qr;
     joinUrlEl.textContent = data.url;
   } catch (e) {
     console.error('QR fetch failed:', e);
   }
-});
+}
 
-socket.on('player_joined', ({ playerCount: count, playerName }) => {
-  playerCount = count;
-  playerCountEl.textContent = `Players: ${count}`;
-  gamePlayerCount.textContent = count;
-});
+function showPlayerCount({ playerCount }) {
+  playerCountEl.textContent = `Players: ${playerCount}`;
+  gamePlayerCount.textContent = playerCount;
+}
 
-socket.on('player_left', ({ playerCount: count }) => {
-  playerCount = count;
-  playerCountEl.textContent = `Players: ${count}`;
-  gamePlayerCount.textContent = count;
-});
+socket.on('player_joined', showPlayerCount);
+socket.on('player_left', showPlayerCount);
 
 btnStart.addEventListener('click', () => {
   socket.emit('start_game');
 });
 
 // --- Game ---
-socket.on('game_started', (state) => {
+function showGame(state) {
   lobby.classList.add('hidden');
   gameScreen.classList.remove('hidden');
   gameOverOverlay.classList.add('hidden');
-  gameRoomCode.textContent = currentRoomCode;
-  btnBabel.classList.remove('activated');
+  gameRoomCode.textContent = hostSession.roomCode;
+  setBabelActive(false);
+  updateVoteBars({});
   renderState(state);
-});
+}
+
+socket.on('game_started', showGame);
 
 socket.on('game_state', (state) => {
   renderState(state);
@@ -97,27 +170,28 @@ socket.on('vote_update', ({ votes }) => {
   updateVoteBars(votes);
 });
 
-socket.on('vote_resolved', ({ action, tally }) => {
+socket.on('vote_resolved', ({ tally }) => {
   if (tally) updateVoteBars(tally);
-  // Flash the winning action
-  setTimeout(() => {
-    updateVoteBars({ left: 0, right: 0, down: 0, rotateCW: 0, rotateCCW: 0 });
-  }, 300);
 });
 
 socket.on('cycle_start', ({ duration }) => {
+  updateVoteBars({});
   startTimer(duration);
 });
 
-socket.on('game_over', ({ score }) => {
+function showGameOver({ score }) {
   gameOverOverlay.classList.remove('hidden');
   finalScoreEl.textContent = score;
-});
+}
 
-socket.on('babel_triggered', () => {
-  btnBabel.classList.add('activated');
-  btnBabel.textContent = 'BABEL ACTIVE';
-});
+socket.on('game_over', showGameOver);
+
+function setBabelActive(active) {
+  btnBabel.classList.toggle('activated', active);
+  btnBabel.textContent = active ? 'BABEL ACTIVE' : '⚡ BABEL ⚡';
+}
+
+socket.on('babel_triggered', () => setBabelActive(true));
 
 btnBabel.addEventListener('click', () => {
   if (!btnBabel.classList.contains('activated')) {
@@ -268,13 +342,13 @@ function updateVoteBars(votes) {
   }
 }
 
-function startTimer(duration) {
+function startTimer(remainingMs, totalMs = remainingMs) {
   if (timerAnimation) cancelAnimationFrame(timerAnimation);
   const start = Date.now();
 
   function tick() {
     const elapsed = Date.now() - start;
-    const remaining = Math.max(0, 1 - elapsed / duration);
+    const remaining = Math.max(0, (remainingMs - elapsed) / totalMs);
     timerBar.style.width = `${remaining * 100}%`;
     timerBar.style.transition = 'none';
     if (remaining > 0) {

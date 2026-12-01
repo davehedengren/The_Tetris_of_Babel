@@ -34,7 +34,7 @@ const DEFAULT_LABELS = {
   rotateCCW: 'Rotate CCW'
 };
 
-let currentVote = null;
+let joinRequest = null;
 let timerAnimation = null;
 let shuffledActions = [];
 let babelLabels = null; // set when babel is active
@@ -47,12 +47,23 @@ if (roomFromUrl) {
 }
 
 // --- Join Flow ---
+socket.on('connect', () => {
+  if (joinRequest) socket.emit('join_room', joinRequest);
+  else btnJoin.disabled = false;
+});
+
+socket.on('disconnect', () => {
+  btnJoin.disabled = true;
+  buttons.forEach(button => { button.disabled = true; });
+});
+
 btnJoin.addEventListener('click', attemptJoin);
 inputName.addEventListener('keypress', (e) => {
   if (e.key === 'Enter') attemptJoin();
 });
 
 function attemptJoin() {
+  if (btnJoin.disabled) return;
   const roomCode = inputRoom.value.trim().toUpperCase();
   const name = inputName.value.trim();
   if (!roomCode || roomCode.length < 4) {
@@ -64,7 +75,15 @@ function attemptJoin() {
     return;
   }
   btnJoin.disabled = true;
-  socket.emit('join_room', { roomCode, playerName: name });
+  joinError.classList.add('hidden');
+  joinRequest = { roomCode, playerName: name };
+  socket.emit('join_room', joinRequest);
+}
+
+function showScreen(active) {
+  for (const screen of [joinScreen, waitingScreen, gameScreen, gameoverScreen]) {
+    screen.classList.toggle('hidden', screen !== active);
+  }
 }
 
 function showError(msg) {
@@ -73,22 +92,17 @@ function showError(msg) {
 }
 
 socket.on('join_error', ({ message }) => {
-  showError(message);
-  btnJoin.disabled = false;
+  returnToJoin(message);
 });
 
-socket.on('join_success', ({ roomCode, babelActive, language }) => {
-  joinScreen.classList.add('hidden');
-  waitingScreen.classList.remove('hidden');
+socket.on('join_success', ({ roomCode }) => {
+  showScreen(waitingScreen);
   waitingRoomCode.textContent = roomCode;
-
-  // Randomize button actions
+  babelLabels = null;
+  languageBanner.classList.add('hidden');
+  buttons.forEach(button => { button.disabled = false; });
+  clearVoteHighlight();
   shuffleButtons();
-
-  // If babel is already active (late joiner), apply it
-  if (babelActive) {
-    // Will get babel_activated event separately for late joiners
-  }
 });
 
 // --- Button Randomization ---
@@ -111,20 +125,14 @@ function shuffleButtons() {
 
 // --- Game ---
 socket.on('game_started', () => {
-  waitingScreen.classList.add('hidden');
-  gameScreen.classList.remove('hidden');
-  gameoverScreen.classList.add('hidden');
-  currentVote = null;
+  showScreen(gameScreen);
   clearVoteHighlight();
 });
 
 socket.on('game_restarted', () => {
-  waitingScreen.classList.add('hidden');
-  gameScreen.classList.remove('hidden');
-  gameoverScreen.classList.add('hidden');
+  showScreen(gameScreen);
   languageBanner.classList.add('hidden');
   babelLabels = null;
-  currentVote = null;
   clearVoteHighlight();
   // Re-apply default labels
   buttons.forEach((btn, i) => {
@@ -138,7 +146,6 @@ buttons.forEach((btn) => {
     const action = btn.dataset.action;
     if (!action) return;
 
-    currentVote = action;
     socket.emit('player_vote', { action });
 
     // Visual feedback
@@ -170,15 +177,10 @@ function showVoteFeedback() {
 }
 
 // Vote cycle timer
-socket.on('cycle_start', ({ duration }) => {
-  currentVote = null;
+socket.on('cycle_start', ({ duration, totalDuration }) => {
   clearVoteHighlight();
   shuffleButtons();
-  startTimer(duration);
-});
-
-socket.on('vote_resolved', () => {
-  // Reset for next cycle
+  startTimer(duration, totalDuration);
 });
 
 // Babel mode
@@ -200,25 +202,30 @@ socket.on('babel_activated', ({ language, labels }) => {
 
 // Game over
 socket.on('game_over', ({ score }) => {
-  gameScreen.classList.add('hidden');
-  gameoverScreen.classList.remove('hidden');
+  showScreen(gameoverScreen);
   playerFinalScore.textContent = `Score: ${score}`;
 });
 
 // Room closed
 socket.on('room_closed', () => {
-  alert('The room has been closed by the host.');
-  window.location.reload();
+  returnToJoin('This room has closed. Enter a new room code to join again.');
 });
 
+function returnToJoin(message) {
+  joinRequest = null;
+  showScreen(joinScreen);
+  btnJoin.disabled = !socket.connected;
+  showError(message);
+}
+
 // --- Timer ---
-function startTimer(duration) {
+function startTimer(remainingMs, totalMs = remainingMs) {
   if (timerAnimation) cancelAnimationFrame(timerAnimation);
   const start = Date.now();
 
   function tick() {
     const elapsed = Date.now() - start;
-    const remaining = Math.max(0, 1 - elapsed / duration);
+    const remaining = Math.max(0, (remainingMs - elapsed) / totalMs);
     timerBarPlayer.style.width = `${remaining * 100}%`;
     timerBarPlayer.style.transition = 'none';
     if (remaining > 0) {

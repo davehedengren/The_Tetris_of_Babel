@@ -22,6 +22,12 @@ The admin can trigger "Babel Mode" at any time. When activated, each player's bu
 
 ## Getting Started
 
+[Host a game](https://tetris-of-babel-production.up.railway.app/admin) on the projector and select **Create Room**. Students can scan the QR code or [open the player page](https://tetris-of-babel-production.up.railway.app/) and enter the four-letter code. They can join once voting has started, including during Babel Mode.
+
+Refresh the teacher page in the same tab to return to the room. The server keeps it available for two minutes after the teacher disconnects. Rooms are held in memory on a single Railway instance and end if the service restarts.
+
+### Run locally
+
 ```bash
 # Install dependencies
 npm install
@@ -84,4 +90,5 @@ npm run generate-art
 | Variable | Required | Description |
 |---|---|---|
 | `PORT` | No | Server port (default: 3000) |
+| `PUBLIC_BASE_URL` | No | Public origin for QR links. Railway uses its generated HTTPS domain automatically. |
 | `GEMINI_API_KEY` | No | Google Gemini API key for art generation |

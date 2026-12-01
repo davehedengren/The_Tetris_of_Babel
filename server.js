@@ -1,6 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const http = require('http');
+const { randomBytes } = require('node:crypto');
 const { Server } = require('socket.io');
 const path = require('path');
 const QRCode = require('qrcode');
@@ -9,11 +10,16 @@ const { TetrisGame } = require('./game/tetris');
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
+const publicBaseUrl = process.env.PUBLIC_BASE_URL ||
+  (process.env.RAILWAY_PUBLIC_DOMAIN && `https://${process.env.RAILWAY_PUBLIC_DOMAIN}`);
+const hostGraceMs = 2 * 60 * 1000;
 
 // Serve static files
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Routes
+app.get('/health', (req, res) => res.json({ ok: true }));
+
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'player.html'));
 });
@@ -25,8 +31,9 @@ app.get('/admin', (req, res) => {
 // Generate QR code as data URL
 app.get('/api/qr/:roomCode', async (req, res) => {
   try {
-    const baseUrl = `${req.protocol}://${req.get('host')}`;
-    const url = `${baseUrl}/?room=${req.params.roomCode}`;
+    const joinUrl = new URL('/', publicBaseUrl || `${req.protocol}://${req.get('host')}`);
+    joinUrl.searchParams.set('room', req.params.roomCode);
+    const url = joinUrl.href;
     const qrDataUrl = await QRCode.toDataURL(url, {
       width: 300,
       margin: 2,
@@ -56,8 +63,22 @@ function generateRoomCode() {
 // Load languages
 const languages = require('./data/languages.json');
 
-function getRandomLanguage() {
-  return languages[Math.floor(Math.random() * languages.length)];
+function sendBabelLanguage(socket) {
+  const lang = languages[Math.floor(Math.random() * languages.length)];
+  socket.emit('babel_activated', { language: lang.name, labels: lang.labels });
+}
+
+function votesByAction(room) {
+  const tally = { left: 0, right: 0, down: 0, rotateCW: 0, rotateCCW: 0 };
+  for (const action of room.votes.values()) {
+    tally[action]++;
+  }
+  return tally;
+}
+
+function remainingCycleMs(room) {
+  if (!room.game || room.game.gameOver) return null;
+  return Math.max(1, room.cycleStartTime + room.voteCycleMs - Date.now());
 }
 
 // Vote cycle management
@@ -81,12 +102,7 @@ function resolveVotes(roomCode) {
   if (!room || room.game.gameOver) return;
 
   // Tally votes
-  const tally = { left: 0, right: 0, down: 0, rotateCW: 0, rotateCCW: 0 };
-  for (const action of room.votes.values()) {
-    if (tally.hasOwnProperty(action)) {
-      tally[action]++;
-    }
-  }
+  const tally = votesByAction(room);
 
   // Find winning action
   const totalVotes = Object.values(tally).reduce((a, b) => a + b, 0);
@@ -141,7 +157,9 @@ io.on('connection', (socket) => {
 
   // Admin creates a room
   socket.on('create_room', () => {
+    if (socket.roomCode) return;
     const roomCode = generateRoomCode();
+    const hostToken = randomBytes(32).toString('hex');
     rooms.set(roomCode, {
       game: null,
       players: new Map(),
@@ -150,34 +168,79 @@ io.on('connection', (socket) => {
       babelActive: false,
       voteTimer: null,
       adminSocket: socket.id,
+      hostToken,
+      closeTimer: null,
       cycleStartTime: null
     });
     socket.join(`admin-${roomCode}`);
     socket.roomCode = roomCode;
-    socket.isAdmin = true;
-    socket.emit('room_created', { roomCode });
+    socket.emit('room_created', { roomCode, hostToken });
     console.log(`Room created: ${roomCode}`);
   });
 
+  socket.on('resume_room', (request) => {
+    const roomCode = request?.roomCode;
+    const room = rooms.get(roomCode);
+    if (!room || request.hostToken !== room.hostToken ||
+        (socket.roomCode && room.adminSocket !== socket.id)) {
+      socket.emit('resume_error', { message: 'This teacher session is no longer available.' });
+      return;
+    }
+
+    clearTimeout(room.closeTimer);
+    room.closeTimer = null;
+    // A page refresh can reconnect before the old connection reports a disconnect.
+    const previous = io.sockets.sockets.get(room.adminSocket);
+    if (previous && previous.id !== socket.id) {
+      previous.leave(`admin-${roomCode}`);
+      previous.roomCode = null;
+      previous.emit('resume_error', { message: 'This room is open in another teacher tab.' });
+    }
+    room.adminSocket = socket.id;
+    socket.roomCode = roomCode;
+    socket.join(`admin-${roomCode}`);
+    socket.emit('room_resumed', {
+      roomCode,
+      playerCount: room.players.size,
+      babelActive: room.babelActive,
+      state: room.game ? room.game.getState() : null,
+      votes: votesByAction(room),
+      voteCycleMs: room.voteCycleMs,
+      remainingMs: remainingCycleMs(room)
+    });
+  });
+
   // Player joins a room
-  socket.on('join_room', ({ roomCode, playerName }) => {
-    roomCode = (roomCode || '').toUpperCase().trim();
+  socket.on('join_room', (request) => {
+    const roomCode = typeof request?.roomCode === 'string' ? request.roomCode.trim().toUpperCase() : '';
+    const playerName = typeof request?.playerName === 'string' ? request.playerName.trim().slice(0, 64) : '';
     const room = rooms.get(roomCode);
     if (!room) {
       socket.emit('join_error', { message: 'Room not found' });
       return;
     }
+    if (!playerName || socket.roomCode) {
+      socket.emit('join_error', { message: socket.roomCode ? 'You have already joined a room.' : 'Enter your name.' });
+      return;
+    }
 
     socket.join(`players-${roomCode}`);
     socket.roomCode = roomCode;
-    socket.playerName = playerName;
     room.players.set(socket.id, { name: playerName });
 
-    socket.emit('join_success', {
-      roomCode,
-      babelActive: room.babelActive,
-      language: room.babelLanguage || null
-    });
+    socket.emit('join_success', { roomCode, babelActive: room.babelActive });
+    if (room.game) {
+      socket.emit('game_started', {});
+      if (room.babelActive) sendBabelLanguage(socket);
+      if (room.game.gameOver) {
+        socket.emit('game_over', { score: room.game.score });
+      } else {
+        socket.emit('cycle_start', {
+          duration: remainingCycleMs(room),
+          totalDuration: room.voteCycleMs
+        });
+      }
+    }
 
     // Notify admin
     io.to(`admin-${roomCode}`).emit('player_joined', {
@@ -190,7 +253,7 @@ io.on('connection', (socket) => {
   // Admin starts the game
   socket.on('start_game', () => {
     const room = rooms.get(socket.roomCode);
-    if (!room || !socket.isAdmin) return;
+    if (!room || room.adminSocket !== socket.id || room.game) return;
 
     room.game = new TetrisGame({ garbageRows: 5 });
     const state = room.game.getState();
@@ -203,10 +266,11 @@ io.on('connection', (socket) => {
   });
 
   // Player votes
-  socket.on('player_vote', ({ action }) => {
+  socket.on('player_vote', (request) => {
     const room = rooms.get(socket.roomCode);
-    if (!room || !room.game || room.game.gameOver) return;
+    if (!room?.game || room.game.gameOver || !room.players.has(socket.id)) return;
 
+    const action = request?.action;
     const validActions = ['left', 'right', 'down', 'rotateCW', 'rotateCCW'];
     if (!validActions.includes(action)) return;
 
@@ -214,34 +278,21 @@ io.on('connection', (socket) => {
     room.votes.set(socket.id, action);
 
     // Send live vote tally to admin
-    const tally = { left: 0, right: 0, down: 0, rotateCW: 0, rotateCCW: 0 };
-    for (const a of room.votes.values()) {
-      if (tally.hasOwnProperty(a)) tally[a]++;
-    }
-    io.to(`admin-${socket.roomCode}`).emit('vote_update', { votes: tally });
+    io.to(`admin-${socket.roomCode}`).emit('vote_update', { votes: votesByAction(room) });
   });
 
   // Admin triggers Babel mode
   socket.on('trigger_babel', () => {
     const room = rooms.get(socket.roomCode);
-    if (!room || !socket.isAdmin) return;
+    if (!room?.game || room.adminSocket !== socket.id || room.game.gameOver || room.babelActive) return;
 
     room.babelActive = true;
 
     // Assign each player a random language
-    for (const [playerId] of room.players) {
-      const lang = getRandomLanguage();
+    for (const playerId of room.players.keys()) {
       const playerSocket = io.sockets.sockets.get(playerId);
-      if (playerSocket) {
-        playerSocket.emit('babel_activated', {
-          language: lang.name,
-          labels: lang.labels
-        });
-      }
+      if (playerSocket) sendBabelLanguage(playerSocket);
     }
-
-    // Store that babel is active for new joiners
-    room.babelLanguage = true;
 
     io.to(`admin-${socket.roomCode}`).emit('babel_triggered', {});
     console.log(`Babel activated in room ${socket.roomCode}`);
@@ -250,13 +301,12 @@ io.on('connection', (socket) => {
   // Admin restarts game
   socket.on('restart_game', () => {
     const room = rooms.get(socket.roomCode);
-    if (!room || !socket.isAdmin) return;
+    if (!room?.game || room.adminSocket !== socket.id) return;
 
     if (room.voteTimer) clearTimeout(room.voteTimer);
     room.game = new TetrisGame({ garbageRows: 5 });
     room.votes.clear();
     room.babelActive = false;
-    room.babelLanguage = null;
 
     const state = room.game.getState();
     io.to(`admin-${socket.roomCode}`).emit('game_started', state);
@@ -267,23 +317,27 @@ io.on('connection', (socket) => {
 
   // Handle disconnect
   socket.on('disconnect', () => {
-    if (socket.roomCode) {
-      const room = rooms.get(socket.roomCode);
-      if (room) {
-        if (socket.isAdmin) {
-          // Clean up room
-          if (room.voteTimer) clearTimeout(room.voteTimer);
-          io.to(`players-${socket.roomCode}`).emit('room_closed', {});
-          rooms.delete(socket.roomCode);
-          console.log(`Room ${socket.roomCode} closed (admin left)`);
-        } else {
-          room.players.delete(socket.id);
-          room.votes.delete(socket.id);
-          io.to(`admin-${socket.roomCode}`).emit('player_left', {
-            playerCount: room.players.size
-          });
+    const roomCode = socket.roomCode;
+    const room = rooms.get(roomCode);
+    if (!room) return;
+    if (room.adminSocket === socket.id) {
+      room.adminSocket = null;
+      room.closeTimer = setTimeout(() => {
+        clearTimeout(room.voteTimer);
+        io.to(`players-${roomCode}`).emit('room_closed', {});
+        for (const id of room.players.keys()) {
+          const player = io.sockets.sockets.get(id);
+          if (player) player.roomCode = null;
         }
+        io.in(`players-${roomCode}`).socketsLeave(`players-${roomCode}`);
+        rooms.delete(roomCode);
+        console.log(`Room ${roomCode} closed (teacher session expired)`);
+      }, hostGraceMs);
+    } else if (room.players.delete(socket.id)) {
+      if (room.votes.delete(socket.id)) {
+        io.to(`admin-${roomCode}`).emit('vote_update', { votes: votesByAction(room) });
       }
+      io.to(`admin-${roomCode}`).emit('player_left', { playerCount: room.players.size });
     }
     console.log('Client disconnected:', socket.id);
   });

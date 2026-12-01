@@ -29,6 +29,17 @@ body {
 
 .hidden { display: none !important; }
 
+#host-status:not(:empty) {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #2e2820;
+  padding: 0.5rem 1rem;
+  text-align: center;
+  z-index: 101;
+}
+
 /* Lobby */
 .lobby-content {
   text-align: center;
